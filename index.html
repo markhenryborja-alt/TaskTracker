@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custom Task Tracker</title>
+    <style>
+        * {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(135deg, #e0f7fa, #f0f8ff, #e6f4ff);
+            padding: 30px;
+            margin: 0;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+            background: white;
+            padding: 32px;
+            border-radius: 18px;
+            box-shadow: 0 8px 26px rgba(0,0,0,0.07);
+        }
+        h1 {
+            text-align: center;
+            color: #0f4c75;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 28px;
+            letter-spacing: 1px;
+        }
+        .notification {
+            display: none;
+            background-color: #27ae60;
+            color: white;
+            padding: 14px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+        }
+        input, select, button, textarea {
+            padding: 13px;
+            margin: 9px 0;
+            width: 100%;
+            border-radius: 12px;
+            border: 2px solid #e0e7ee;
+            font-size: 15px;
+        }
+        input[type="file"] {
+            border: 2px dashed #b0d8f5;
+            background: #fafcff;
+            cursor: pointer;
+        }
+        button {
+            background-color: #1b6ca8;
+            color: white;
+            cursor: pointer;
+            border: none;
+            font-weight: 600;
+            transition: 0.3s ease;
+        }
+        button:hover {
+            background-color: #124e78;
+        }
+        .btn-small {
+            padding: 6px 10px;
+            font-size: 13px;
+            width: auto;
+            margin: 4px;
+        }
+        .btn-replace {
+            background-color: #f39c12;
+        }
+        .btn-remove-proof {
+            background-color: #e74c3c;
+        }
+        .task-item {
+            background: #ffffff;
+            border: 2px solid #e0e7ee;
+            border-radius: 16px;
+            padding: 20px;
+            margin: 16px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .task-done .task-title {
+            text-decoration: line-through;
+            color: #888;
+        }
+        .task-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1b6ca8;
+            text-align: center;
+            padding: 10px;
+            background: #f0f8ff;
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+        .task-deadline-box {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2c3e50;
+            text-align: center;
+            padding: 8px;
+            background: #f8fbff;
+            border-radius: 10px;
+            margin-bottom: 12px;
+        }
+        .task-body {
+            font-size: 15px;
+            color: #444;
+            line-height: 1.6;
+            margin-bottom: 14px;
+        }
+        .proof-section {
+            background: #f9fcff;
+            border: 2px dashed #c9e2f6;
+            border-radius: 12px;
+            padding: 14px;
+            margin: 14px 0;
+        }
+        .proof-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1b6ca8;
+            margin-bottom: 8px;
+        }
+        .proof-file {
+            font-size: 13px;
+            color: #444;
+            background: #eef7ff;
+            padding: 6px 10px;
+            border-radius: 6px;
+            display: inline-block;
+            margin-top: 4px;
+        }
+        .task-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 10px;
+            border-top: 1px dashed #e0e7ee;
+        }
+        .checkbox-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+        .checkbox-wrap input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin: 0;
+            cursor: pointer;
+        }
+        .remove-btn {
+            background-color: #e74c3c;
+            padding: 8px 20px;
+            width: auto;
+            font-weight: 600;
+            border-radius: 10px;
+        }
+        .group-section, .title-section {
+            background: #ffffff;
+            border: 2px solid #e0e7ee;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        h4 {
+            margin-top: 0;
+            color: #0f4c75;
+            font-size: 17px;
+            text-align: center;
+        }
+        h3 {
+            color: #0f4c75;
+            font-size: 20px;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 id="mainTitle" onclick="toggleTitleSection()">Task Tracker</h1>
+
+        <div class="title-section" id="titleSection">
+            <h4>CUSTOMIZE TITLE</h4>
+            <input type="text" id="customTitleInput" placeholder="Enter your preferred title">
+            <button onclick="changeTitle()">SET TITLE</button>
+        </div>
+
+        <div class="notification" id="notify">✅ Action completed successfully!</div>
+
+        <div class="group-section">
+            <h4>ADD GROUP</h4>
+            <input type="text" id="newGroupName" placeholder="Type new group name">
+            <button onclick="addGroup()">SUBMIT</button>
+        </div>
+
+        <label>Select Group:</label>
+        <select id="groupSelect">
+        </select>
+
+        <input type="text" id="taskName" placeholder="Enter Task / Assignment Title">
+        <textarea id="taskWhatToDo" placeholder="What to do?"></textarea>
+        <input type="date" id="taskDate">
+        <input type="time" id="taskTime">
+        <button onclick="addTask()">Add Task</button>
+
+        <h3>📋 Task List:</h3>
+        <div id="taskList"></div>
+    </div>
+
+    <script>
+        let tasks = [];
+        const monthNames = ["Jan.", "Feb.", "Mar.", "Apr.", "May.", "Jun.", "Jul.", "Aug.", "Sep.", "Oct.", "Nov.", "Dec."];
+
+        function toggleTitleSection(){
+            let section = document.getElementById("titleSection");
+            section.style.display = section.style.display === "none" ? "block" : "none";
+        }
+
+        function changeTitle(){
+            let newTitle = document.getElementById("customTitleInput").value;
+            if(newTitle === ""){
+                alert("Please enter a title!");
+                return;
+            }
+            document.getElementById("mainTitle").textContent = newTitle;
+            document.getElementById("customTitleInput").value = "";
+            document.getElementById("titleSection").style.display = "none";
+        }
+
+        function addGroup(){
+            let newGroup = document.getElementById("newGroupName").value;
+            if(newGroup === ""){
+                alert("Enter group name first!");
+                return;
+            }
+            let selectBox = document.getElementById("groupSelect");
+            let option = document.createElement("option");
+            option.value = newGroup;
+            option.text = newGroup;
+            selectBox.appendChild(option);
+            document.getElementById("newGroupName").value = "";
+        }
+
+        function addTask(){
+            let selectBox = document.getElementById("groupSelect");
+            if(selectBox.value === ""){
+                alert("You must first create a group before adding a task!");
+                return;
+            }
+            let selectedGroup = selectBox.value;
+            let name = document.getElementById("taskName").value;
+            let whatToDo = document.getElementById("taskWhatToDo").value;
+            let date = document.getElementById("taskDate").value;
+            let time = document.getElementById("taskTime").value;
+
+            if(name === "" || whatToDo === "" || date === "" || time === ""){
+                alert("Please fill in all fields!");
+                return;
+            }
+
+            tasks.push({
+                group: selectedGroup,
+                task: name,
+                whatToDo: whatToDo,
+                deadlineDate: date,
+                deadlineTime: time,
+                file: null,
+                done: false
+            });
+
+            document.getElementById("taskName").value = "";
+            document.getElementById("taskWhatToDo").value = "";
+            document.getElementById("taskDate").value = "";
+            document.getElementById("taskTime").value = "";
+
+            showNotification("✅ Task added successfully!");
+            displayTasks();
+        }
+
+        function showNotification(msg){
+            let notifyBox = document.getElementById("notify");
+            notifyBox.textContent = msg;
+            notifyBox.style.display = "block";
+            setTimeout(function(){
+                notifyBox.style.display = "none";
+            }, 2500);
+        }
+
+        function toggleTask(index){
+            if(tasks[index].file === null){
+                alert("⚠ You must add a file first before you can mark this task as done!");
+                return;
+            }
+            tasks[index].done = !tasks[index].done;
+            displayTasks();
+        }
+
+        function removeTask(index){
+            if(confirm("Are you sure you want to remove this task?")){
+                tasks.splice(index, 1);
+                showNotification("✅ Task removed!");
+                displayTasks();
+            }
+        }
+
+        function attachFile(taskIndex){
+            let input = document.createElement("input");
+            input.type = "file";
+            
+            input.onchange = function(e){
+                let file = e.target.files[0];
+                if(!file) return;
+
+                tasks[taskIndex].file = {
+                    name: file.name
+                };
+                showNotification("✅ File added!");
+                displayTasks();
+            };
+            input.click();
+        }
+
+        function replaceFile(taskIndex){
+            let input = document.createElement("input");
+            input.type = "file";
+            
+            input.onchange = function(e){
+                let file = e.target.files[0];
+                if(!file) return;
+
+                tasks[taskIndex].file = {
+                    name: file.name
+                };
+                showNotification("🔄 File replaced!");
+                displayTasks();
+            };
+            input.click();
+        }
+
+        function removeFile(taskIndex){
+            if(confirm("Are you sure you want to remove this file?")){
+                tasks[taskIndex].file = null;
+                tasks[taskIndex].done = false;
+                showNotification("🗑 File removed!");
+                displayTasks();
+            }
+        }
+
+        function formatDate(dateString){
+            let d = new Date(dateString);
+            return monthNames[d.getMonth()] + " " + d.getDate();
+        }
+
+        function displayTasks(){
+            let list = document.getElementById("taskList");
+            list.innerHTML = "";
+            for(let i = 0; i < tasks.length; i++){
+                let fileHTML = "";
+                if(tasks[i].file !== null){
+                    fileHTML = `
+                        <div class="proof-file">📄 ${tasks[i].file.name}</div>
+                        <br>
+                        <button class="btn-small btn-replace" onclick="replaceFile(${i})">🔄 Replace</button>
+                        <button class="btn-small btn-remove-proof" onclick="removeFile(${i})">🗑 Remove</button>
+                    `;
+                }
+
+                list.innerHTML += `
+                    <div class="task-item ${tasks[i].done ? 'task-done' : ''}">
+                        <div class="task-title">${tasks[i].task}</div>
+                        <div class="task-deadline-box">📅 ${formatDate(tasks[i].deadlineDate)} — ⏰ ${tasks[i].deadlineTime}</div>
+                        <div class="task-body">
+                            <strong>What to do:</strong><br>${tasks[i].whatToDo}<br><br>
+                            <strong>Group:</strong> ${tasks[i].group}
+                            
+                            <div class="proof-section">
+                                <div class="proof-title">📎 Output File</div>
+                                ${ tasks[i].file === null ? `<button style="padding:8px 14px; font-size:14px; width:auto; margin:0;" onclick="attachFile(${i})">Add File</button>` : "" }
+                                ${fileHTML}
+                            </div>
+                        </div>
+                        <div class="task-actions">
+                            <label class="checkbox-wrap">
+                                <input type="checkbox" onchange="toggleTask(${i})" ${tasks[i].done ? 'checked' : ''}>
+                                Mark Done
+                            </label>
+                            <button class="remove-btn" onclick="removeTask(${i})">Remove</button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
